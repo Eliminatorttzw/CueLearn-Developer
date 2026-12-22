@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { parseSubtitleText } from '../src/utils/subtitleParser.ts';
+import { parseSubtitleText, parseSubtitleWithStats } from '../src/utils/subtitleParser.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..', '..', '..');
@@ -79,6 +79,23 @@ const repoRoot = path.resolve(__dirname, '..', '..', '..');
   assert.equal(mixedCues[0].endSeconds, 2.5);
   assert.equal(mixedCues[1].startSeconds, 7);
   assert.equal(mixedCues[1].endSeconds, 10.25);
+  // 审查回归：合法 WebVTT 的 STYLE 与 REGION 元数据块不得计入 skippedCount
+  const vttWithStyle = [
+    'WEBVTT',
+    '',
+    'STYLE',
+    '::cue { color: #76E4CC; }',
+    '',
+    'REGION',
+    'id:bottom width:80%',
+    '',
+    '00:01.000 --> 00:03.500 align:start',
+    'Styled line',
+    '带样式元数据字幕',
+  ].join('\n');
+  const styledRes = parseSubtitleWithStats(vttWithStyle);
+  assert.equal(styledRes.cues.length, 1);
+  assert.equal(styledRes.stats.skippedCount, 0, 'WebVTT STYLE/REGION 元数据块不应计入跳过异常数');
 }
 
-console.log('SUBTITLE_PARSER_TESTS_PASSED | TC01-TC04 verified');
+console.log('SUBTITLE_PARSER_TESTS_PASSED | TC01-TC04 + VTT metadata verified');

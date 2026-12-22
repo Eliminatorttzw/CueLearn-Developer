@@ -49,7 +49,11 @@ function isMetadataBlock(firstLine: string): boolean {
     upper.startsWith('WEBVTT') ||
     upper === 'NOTE' ||
     upper.startsWith('NOTE ') ||
-    upper.startsWith('NOTE\t')
+    upper.startsWith('NOTE\t') ||
+    upper === 'STYLE' ||
+    upper.startsWith('STYLE ') ||
+    upper === 'REGION' ||
+    upper.startsWith('REGION ')
   );
 }
 
