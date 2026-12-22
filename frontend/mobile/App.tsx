@@ -1,6 +1,6 @@
 /** CueLearn Android v3 主入口（原创「光谱书签」深浅双主题 + 实色固定四栏底栏 + 完整返回栈与账号隔离）。 */
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, BackHandler, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -58,6 +58,16 @@ import type {
   WordContextRecord,
 } from './src/types/models';
 import { shouldAcceptSummaryUpdate } from './src/utils/ringMath';
+import {
+  type ActiveSyncScope,
+  classifyFetchOutcomeStatus,
+  isSyncResponseOwned,
+  mergeResourceListResult,
+  type ResourceSyncStatus,
+  settleResourceFetch,
+  summarizeSyncFeedback,
+  type SyncFeedbackBanner,
+} from './src/utils/syncState';
 
 type SubView =
   | { type: 'none' }
@@ -89,6 +99,14 @@ function MainAppContent() {
   const [activeMedia, setActiveMedia] = useState<LocalMediaEntry | null>(null);
   const [replayTarget, setReplayTarget] = useState<ReplayTarget | null>(null);
   const [replaySucceededCount, setReplaySucceededCount] = useState(0);
+  const [syncFeedback, setSyncFeedback] = useState<SyncFeedbackBanner>({
+    kind: 'none',
+    failedResources: [],
+    message: '',
+  });
+
+  const activeSyncScopeRef = useRef<ActiveSyncScope | null>(null);
+  const syncRequestSeqRef = useRef<number>(0);
 
   const applyIncomingSummary = useCallback((userId: string, next: SummaryResponseV3) => {
     setSummary((prev) => {
@@ -100,20 +118,36 @@ function MainAppContent() {
 
   const syncAllData = useCallback(
     async (url: string, activeSession: AuthSession) => {
+      const requestId = ++syncRequestSeqRef.current;
+      const token = { userId: activeSession.userId, baseUrl: url, requestId };
+      activeSyncScopeRef.current = {
+        userId: activeSession.userId,
+        baseUrl: url,
+        latestRequestId: requestId,
+      };
+
       const localMedia = await loadLocalMediaList(activeSession.userId);
+      if (!isSyncResponseOwned(activeSyncScopeRef.current, token)) return;
       setMediaList(localMedia);
 
-      const [vocab, contexts, roundRecords, health] = await Promise.all([
-        fetchVocabularyItems(url, activeSession.token).catch(() => []),
-        fetchWordContexts(url, activeSession.token).catch(() => []),
-        fetchReviewRounds(url, activeSession.token).catch(() => []),
+      const [vocabOutcome, contextOutcome, roundsOutcome, health] = await Promise.all([
+        settleResourceFetch(fetchVocabularyItems(url, activeSession.token)),
+        settleResourceFetch(fetchWordContexts(url, activeSession.token)),
+        settleResourceFetch(fetchReviewRounds(url, activeSession.token)),
         fetchAiHealth(url).catch(() => null),
       ]);
-      setVocabList(vocab);
-      setContextList(contexts);
-      setRounds(roundRecords);
+      if (!isSyncResponseOwned(activeSyncScopeRef.current, token)) return;
+
+      const vocabStatus = classifyFetchOutcomeStatus(vocabOutcome);
+      const contextStatus = classifyFetchOutcomeStatus(contextOutcome);
+      const roundsStatus = classifyFetchOutcomeStatus(roundsOutcome);
+
+      setVocabList((prev) => mergeResourceListResult(prev, vocabOutcome).data);
+      setContextList((prev) => mergeResourceListResult(prev, contextOutcome).data);
+      setRounds((prev) => mergeResourceListResult(prev, roundsOutcome).data);
       setAiHealth(health);
 
+      let summaryStatus: ResourceSyncStatus = 'loaded';
       try {
         const [planSum, tr7, prio, pref] = await Promise.all([
           ensureTodayPlanV3(url, activeSession.token),
@@ -121,6 +155,7 @@ function MainAppContent() {
           fetchPriorityWordsV3(url, activeSession.token).catch(() => null),
           fetchPreferencesV3(url, activeSession.token).catch(() => null),
         ]);
+        if (!isSyncResponseOwned(activeSyncScopeRef.current, token)) return;
         setV3Available(true);
         setOfflineCached(false);
         applyIncomingSummary(activeSession.userId, planSum);
@@ -132,19 +167,34 @@ function MainAppContent() {
           setReducedMotion(pref.reduced_motion);
         }
       } catch (err) {
+        if (!isSyncResponseOwned(activeSyncScopeRef.current, token)) return;
         const status = (err as { status?: number })?.status;
         if (status === 404 || status === 503) {
           setV3Available(false);
           setOfflineCached(false);
+        } else if (status === 401 || status === 403) {
+          summaryStatus = 'auth_expired';
         } else {
+          summaryStatus = 'partial_error';
           // 离线或短暂超时：读取本账号最近一次缓存快照
           const cached = await loadCachedSummary(activeSession.userId);
+          if (!isSyncResponseOwned(activeSyncScopeRef.current, token)) return;
           if (cached) {
             setSummary(cached);
             setOfflineCached(true);
           }
         }
       }
+
+      if (!isSyncResponseOwned(activeSyncScopeRef.current, token)) return;
+      setSyncFeedback(
+        summarizeSyncFeedback([
+          { label: '词表', status: vocabStatus },
+          { label: '原句记录', status: contextStatus },
+          { label: '复习记录', status: roundsStatus },
+          { label: '今日学习环', status: summaryStatus },
+        ])
+      );
     },
     [applyIncomingSummary, setPreference, setReducedMotion]
   );
@@ -210,17 +260,26 @@ function MainAppContent() {
   }, [activeMedia, subView, tab]);
 
   const handleAuthenticated = async (newSession: AuthSession) => {
+    syncRequestSeqRef.current += 1;
+    activeSyncScopeRef.current = null;
     await saveSession(newSession);
     setSession(newSession);
+    setVocabList([]);
+    setContextList([]);
+    setRounds([]);
     setSummary(null);
     setPriorityData(null);
     setTrends7d(null);
+    setOfflineCached(false);
+    setSyncFeedback({ kind: 'none', failedResources: [], message: '' });
     setSubView({ type: 'none' });
     setTab('today');
     await syncAllData(baseUrl, newSession);
   };
 
   const handleLogout = async () => {
+    syncRequestSeqRef.current += 1;
+    activeSyncScopeRef.current = null;
     if (session) {
       await clearUserVolatileCache(session.userId);
     }
@@ -234,6 +293,8 @@ function MainAppContent() {
     setTrends7d(null);
     setPriorityData(null);
     setPreferences(null);
+    setOfflineCached(false);
+    setSyncFeedback({ kind: 'none', failedResources: [], message: '' });
     setActiveMedia(null);
     setReplayTarget(null);
     setSubView({ type: 'none' });
@@ -378,6 +439,7 @@ function MainAppContent() {
                 trends7d={trends7d}
                 v3Available={v3Available}
                 offlineCached={offlineCached}
+                syncFeedback={syncFeedback}
                 vocabCount={vocabList.length}
                 onRefresh={() => syncAllData(baseUrl, session)}
                 onPressCenterPriority={() => setSubView({ type: 'priority' })}
@@ -409,6 +471,7 @@ function MainAppContent() {
                 contextList={contextList}
                 rounds={rounds}
                 mediaList={mediaList}
+                syncFeedback={syncFeedback}
                 onRefreshData={() => syncAllData(baseUrl, session)}
                 onStartReview={(item) => setSubView({ type: 'review', launch: { vocab: item, kind: 'review' } })}
                 onReplayContext={handleOpenReplay}

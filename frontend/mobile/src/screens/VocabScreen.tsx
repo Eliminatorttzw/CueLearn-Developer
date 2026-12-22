@@ -27,6 +27,7 @@ import type {
 } from '../types/models';
 import { resolveReplayMedia } from '../utils/replayResolver';
 import { formatSeconds } from '../utils/subtitleParser';
+import type { SyncFeedbackBanner } from '../utils/syncState';
 
 type FilterMode = 'all' | 'practiced' | 'unpracticed' | 'no_quiz';
 
@@ -37,6 +38,7 @@ interface Props {
   contextList: WordContextRecord[];
   rounds: ReviewRoundRecord[];
   mediaList: LocalMediaEntry[];
+  syncFeedback?: SyncFeedbackBanner;
   onRefreshData: () => Promise<void>;
   onStartReview: (item: VocabItemRecord) => void;
   onReplayContext: (target: ReplayTarget) => void;
@@ -56,6 +58,7 @@ export function VocabScreen({
   contextList,
   rounds,
   mediaList,
+  syncFeedback,
   onRefreshData,
   onStartReview,
   onReplayContext,
@@ -155,6 +158,39 @@ export function VocabScreen({
           共 {vocabList.length} 词
         </Text>
       </View>
+
+      {syncFeedback && syncFeedback.kind !== 'none' ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            padding: 12,
+            borderRadius: RADIUS.md,
+            borderWidth: 1,
+            backgroundColor:
+              syncFeedback.kind === 'auth_expired' ? palette.dangerBg : palette.warningBg,
+            borderColor:
+              syncFeedback.kind === 'auth_expired' ? palette.dangerBorder : palette.warningBorder,
+          }}
+        >
+          <Ionicons
+            name={syncFeedback.kind === 'auth_expired' ? 'lock-closed-outline' : 'cloud-offline-outline'}
+            size={18}
+            color={syncFeedback.kind === 'auth_expired' ? palette.danger : palette.warning}
+          />
+          <Text style={{ flex: 1, color: palette.textPrimary, fontSize: 12.5, lineHeight: 18 }}>
+            {syncFeedback.message}
+          </Text>
+          <ActionButton
+            title="重试"
+            compact
+            onPress={() => {
+              onRefreshData().catch(() => {});
+            }}
+          />
+        </View>
+      ) : null}
 
       {/* 搜索与筛选 */}
       <View style={[styles.searchBox, { backgroundColor: palette.surface, borderColor: palette.border }]}>
