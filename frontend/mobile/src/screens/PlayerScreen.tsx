@@ -23,6 +23,11 @@ import {
 } from '../services/storage';
 import { RADIUS, SPACING, useAppTheme } from '../theme/tokens';
 import type { AuthSession, LocalMediaEntry, ReplayTarget, SubtitleCue } from '../types/models';
+import {
+  evaluateReplayConfirmation,
+  findActiveCueIndex,
+  resolveEffectiveReplayEndSeconds,
+} from '../utils/replayResolver';
 import { formatSeconds, parseSubtitleText } from '../utils/subtitleParser';
 
 interface Props {
@@ -61,6 +66,14 @@ export function PlayerScreen({
 
   const wordOpenAtRef = useRef<number>(Date.now());
   const replayConfirmedRef = useRef<boolean>(false);
+  const isPlayingRef = useRef<boolean>(false);
+  const playerErrorRef = useRef<boolean>(false);
+  const cuesRef = useRef<SubtitleCue[]>([]);
+  const lastSeekLogRef = useRef<{ cueIndex: number; at: number }>({ cueIndex: -1, at: 0 });
+
+  useEffect(() => {
+    cuesRef.current = cues;
+  }, [cues]);
 
   const player = useVideoPlayer(media.videoUri, (p) => {
     p.loop = false;
@@ -82,27 +95,41 @@ export function PlayerScreen({
   }, [media.subtitleUri]);
 
   useEffect(() => {
-    const sub = player.addListener('timeUpdate', (payload) => {
+    const playSub = player.addListener('playingChange', (payload) => {
+      isPlayingRef.current = Boolean(payload.isPlaying);
+    });
+    const statusSub = player.addListener('statusChange', (payload) => {
+      playerErrorRef.current = payload.status === 'error';
+      if (payload.status === 'error') {
+        isPlayingRef.current = false;
+      }
+    });
+    const timeSub = player.addListener('timeUpdate', (payload) => {
       const sec = payload.currentTime ?? 0;
       setCurrentTime(sec);
-      if (
-        replayTarget &&
-        !replayConfirmedRef.current &&
-        Math.abs(sec - replayTarget.startSeconds) <= 2.5
-      ) {
+      if (!replayTarget) return;
+      const effectiveEnd = resolveEffectiveReplayEndSeconds(replayTarget, cuesRef.current);
+      const check = evaluateReplayConfirmation({
+        target: replayTarget,
+        currentTime: sec,
+        isPlaying: isPlayingRef.current || Boolean(player.playing),
+        alreadyConfirmed: replayConfirmedRef.current,
+        hasPlayerError: playerErrorRef.current,
+        effectiveEndSeconds: effectiveEnd,
+      });
+      if (check.shouldConfirm) {
         replayConfirmedRef.current = true;
         recordStudyBehavior(baseUrl, session, {
           word: replayTarget.word,
           eventType: 'context_replay',
-          durationMs: Math.max(
-            2000,
-            Math.round((replayTarget.endSeconds - replayTarget.startSeconds) * 1000)
-          ),
+          durationMs: check.durationMs,
         }).catch(() => {});
       }
     });
     return () => {
-      sub.remove();
+      playSub.remove();
+      statusSub.remove();
+      timeSub.remove();
     };
   }, [player, replayTarget, baseUrl, session]);
 
@@ -165,9 +192,20 @@ export function PlayerScreen({
   };
 
   const handleSeekCue = (cue: SubtitleCue) => {
+    if (playerErrorRef.current) {
+      Alert.alert('播放器暂不可用', '当前视频加载异常，请返回检查本机媒体文件。');
+      return;
+    }
     player.currentTime = cue.startSeconds;
     player.play();
     setCurrentTime(cue.startSeconds);
+
+    const now = Date.now();
+    if (lastSeekLogRef.current.cueIndex === cue.index && now - lastSeekLogRef.current.at < 1500) {
+      return;
+    }
+    lastSeekLogRef.current = { cueIndex: cue.index, at: now };
+
     for (const tk of cue.english.split(/\s+/)) {
       const entry = lookupLocalWord(tk);
       if (entry) {
@@ -236,9 +274,7 @@ export function PlayerScreen({
     }
   };
 
-  const activeCueIndex = cues.findIndex(
-    (c) => currentTime >= c.startSeconds - 0.15 && currentTime <= c.endSeconds + 0.3
-  );
+  const activeCueIndex = findActiveCueIndex(cues, currentTime);
 
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
