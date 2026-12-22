@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原型 01 · 安全换字幕保护流程（SE-01 / SE-02）</title>
+  <style>
+    :root { --bg:#10131B; --card:#1B2130; --elev:#242C3F; --border:#313C56; --text:#F5F7FB; --muted:#9BA7C0; --primary:#76E4CC; --warn:#F59E0B; --danger:#F87171; --ok:#34D399; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); padding:28px; }
+    h1 { margin:0 0 6px; font-size:22px; }
+    p.sub { margin:0 0 24px; color:var(--muted); font-size:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:20px; }
+    .phone { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .tag { display:inline-block; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--border); }
+    .tag.ok { color:var(--ok); border-color:var(--ok); }
+    .tag.warn { color:var(--warn); border-color:var(--warn); }
+    .tag.err { color:var(--danger); border-color:var(--danger); }
+    .box { background:var(--elev); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13px; line-height:1.6; }
+    .modal { background:#141925; border:1.5px solid var(--border); border-radius:14px; padding:14px; }
+    .modal h3 { margin:0 0 6px; font-size:15px; }
+    .btns { display:flex; gap:8px; margin-top:12px; }
+    .btn { flex:1; text-align:center; padding:9px 10px; border-radius:10px; font-size:13px; font-weight:700; border:1px solid var(--border); }
+    .btn.primary { background:var(--primary); color:#081C18; border-color:var(--primary); }
+    .btn.ghost { background:transparent; color:var(--text); }
+    .meta { font-size:12px; color:var(--muted); border-top:1px dashed var(--border); padding-top:10px; }
+  </style>
+</head>
+<body>
+  <h1>低保真交互原型 01 · 学习页与播放器统一安全换字幕保护（SE-01 / SE-02）</h1>
+  <p class="sub">两入口（LearnScreen「换字幕」 / PlayerScreen「换字幕」）调用同一校验与原子持久化服务：先读文本并解析校验，写入新暂存文件成功后再更新索引。</p>
+  <div class="grid">
+    <section class="phone">
+      <div><span class="tag ok">状态 A · 全部合法直接替换</span></div>
+      <div class="box">
+        <strong>当前视频：</strong>cuelearn_demo_context.mp4<br />
+        <strong>旧字幕：</strong>demo_v1.srt（有效 12 句 · 哈希 #9a1c）
+      </div>
+      <div class="modal" style="border-color:#34D399;">
+        <h3>字幕已安全更新</h3>
+        <div style="font-size:13px;color:var(--muted);">已解析并保存 14 句双语字幕（0 句跳过）。时间码全部通过正序与非零时长校验，重启后仍可读取。</div>
+        <div class="btns"><div class="btn primary">继续播放</div></div>
+      </div>
+      <div class="meta">状态变化：新建暂存文件 → 原子更新 library 索引 → 刷新播放器 cues。</div>
+    </section>
+
+    <section class="phone">
+      <div><span class="tag warn">状态 B · 部分坏行二次确认</span></div>
+      <div class="box">
+        <strong>选择文件：</strong>demo_mixed.vtt<br />
+        <strong>预检结果：</strong>有效 10 句 / 跳过 2 句（倒序区间、时间码缺失）
+      </div>
+      <div class="modal" style="border-color:#F59E0B;">
+        <h3>检测到部分异常字幕块</h3>
+        <div style="font-size:13px;color:var(--muted);">该文件包含 <strong>10 句有效字幕</strong>，已跳过 <strong>2 句异常块</strong>。确认替换后将仅保留有效字幕；取消则维持原字幕不变。</div>
+        <div class="btns">
+          <div class="btn ghost">取消（保留旧字幕）</div>
+          <div class="btn primary">确认替换 (10 句)</div>
+        </div>
+      </div>
+      <div class="meta">状态变化：用户确认前零写入；点「取消」旧文件、索引、哈希完全不变。</div>
+    </section>
+
+    <section class="phone">
+      <div><span class="tag err">状态 C · 全无效 / 空文件 / 写入失败保护</span></div>
+      <div class="box">
+        <strong>异常输入：</strong>同名坏字幕 demo_v1.srt（0 句有效）或索引写入异常
+      </div>
+      <div class="modal" style="border-color:#F87171;">
+        <h3>未替换字幕 · 已保留原字幕</h3>
+        <div style="font-size:13px;color:var(--muted);">所选文件未解析出有效 SRT/VTT 字幕（或保存失败）。原有 12 句字幕与本地索引未受影响，请检查文件后重试。</div>
+        <div class="btns"><div class="btn ghost">知道了</div></div>
+      </div>
+      <div class="meta">状态变化：不先删除旧文件；若暂存或索引写入抛错，回滚引用并清理孤立临时文件。</div>
+    </section>
+  </div>
+</body>
+</html>

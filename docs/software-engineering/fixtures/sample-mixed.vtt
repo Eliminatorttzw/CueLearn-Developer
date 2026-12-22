@@ -1,0 +1,19 @@
+WEBVTT
+
+NOTE 用于验证部分坏行跳过与合法零秒保留的固定测试夹具
+
+00:00.000 --> 00:02.500 align:start
+First cue starts at zero seconds.
+首句从合法的零秒开始。
+
+00:05.000 --> 00:03.000
+Reversed cue should be skipped.
+倒序区间应当被跳过。
+
+00:06.000 --> 00:06.000
+Zero duration cue should be skipped.
+零时长区间应当被跳过。
+
+00:07.000   -->   00:10.250   line:90%
+Second valid cue with extra whitespace and cue settings.
+带多余空白与设置参数的第二条有效字幕。

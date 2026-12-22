@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原型 02 · 原句回听精确匹配与缺片保护（SE-03）</title>
+  <style>
+    :root { --bg:#10131B; --card:#1B2130; --elev:#242C3F; --border:#313C56; --text:#F5F7FB; --muted:#9BA7C0; --primary:#76E4CC; --warn:#F59E0B; --danger:#F87171; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); padding:28px; }
+    h1 { margin:0 0 6px; font-size:22px; }
+    p.sub { margin:0 0 24px; color:var(--muted); font-size:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:20px; }
+    .phone { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .tag { display:inline-block; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--border); }
+    .box { background:var(--elev); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13px; line-height:1.6; }
+    .modal { background:#141925; border:1.5px solid var(--border); border-radius:14px; padding:14px; }
+    .btns { display:flex; gap:8px; margin-top:12px; }
+    .btn { flex:1; text-align:center; padding:9px 10px; border-radius:10px; font-size:13px; font-weight:700; border:1px solid var(--border); }
+    .btn.primary { background:var(--primary); color:#081C18; border-color:var(--primary); }
+    .btn.ghost { background:transparent; color:var(--text); }
+    .meta { font-size:12px; color:var(--muted); border-top:1px dashed var(--border); padding-top:10px; }
+  </style>
+</head>
+<body>
+  <h1>低保真交互原型 02 · 原句回听精确匹配、缺片引导与防误记（SE-03）</h1>
+  <p class="sub">彻底移除 <code>?? mediaList[0]</code> 兜底回退，严格按 <code>media_key</code> 精确匹配并校验本地文件可用性，未真实播放绝不计入成功回听。</p>
+  <div class="grid">
+    <section class="phone">
+      <div><span class="tag" style="color:var(--danger);border-color:var(--danger);">状态 A · 仅有无关视频 B（禁止误播）</span></div>
+      <div class="box">
+        <strong>收藏单词：</strong>pragmatic（原句来自视频 A · key=<code>a1b2</code>）<br />
+        <strong>本机媒体库：</strong>仅存视频 B（key=<code>z9y8</code>）
+      </div>
+      <div class="modal" style="border-color:#F87171;">
+        <h3 style="margin:0 0 6px;font-size:15px;">本机缺少原句对应视频</h3>
+        <div style="font-size:13px;color:var(--muted);">未在本机找到该原句所属视频（为避免误播，不会播放其他视频）。可前往「学习」页重新导入对应视频，或继续当前文字复习。</div>
+        <div class="btns">
+          <div class="btn ghost">继续文字复习</div>
+          <div class="btn primary">去学习页关联</div>
+        </div>
+      </div>
+      <div class="meta">结果：不打开视频 B，<code>replaySucceededCount</code> 不增加，不上报 <code>context_replay</code>。</div>
+    </section>
+
+    <section class="phone">
+      <div><span class="tag" style="color:var(--warn);border-color:var(--warn);">状态 B · 记录存在但本地文件已丢失</span></div>
+      <div class="box">
+        <strong>匹配记录：</strong>mediaKey=<code>a1b2</code><br />
+        <strong>文件核验：</strong><code>isLocalFileAvailable(videoUri) === false</code>
+      </div>
+      <div class="modal" style="border-color:#F59E0B;">
+        <h3 style="margin:0 0 6px;font-size:15px;">原视频文件已移动或清理</h3>
+        <div style="font-size:13px;color:var(--muted);">请重新导入原视频文件以恢复原句回听。当前文字复习进度与收藏原句完整保留。</div>
+        <div class="btns"><div class="btn ghost">留在复习页</div></div>
+      </div>
+      <div class="meta">结果：提前拦截无效视频路径，防止播放器黑屏报错或虚假触发回听完成。</div>
+    </section>
+
+    <section class="phone">
+      <div><span class="tag" style="color:var(--primary);border-color:var(--primary);">状态 C · 精确命中并真实播放确认</span></div>
+      <div class="box">
+        <strong>定位目标：</strong>视频 A · <code>00:35.0 → 00:38.4</code><br />
+        <strong>旧记录修补：</strong>若云端旧 <code>end_seconds=0</code>，从本地匹配字幕安全补全展示窗口，不批量改写云端历史。
+      </div>
+      <div class="box" style="border-color:#76E4CC;">
+        <strong>播放确认护栏：</strong>仅在 <code>isPlaying=true</code>、无报错、且真实播放进入目标区间时确认 1 次成功回听；快速返回或重复回调不重复计数。
+      </div>
+      <div class="meta">结果：返回复习页后 <code>didReplay=true</code> 准确记 1 次。</div>
+    </section>
+  </div>
+</body>
+</html>
