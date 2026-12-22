@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原型 03 · 学习记录局部同步失败、重试与切号隔离（SE-04）</title>
+  <style>
+    :root { --bg:#10131B; --card:#1B2130; --elev:#242C3F; --border:#313C56; --text:#F5F7FB; --muted:#9BA7C0; --primary:#76E4CC; --warn:#F59E0B; --danger:#F87171; --info:#60A5FA; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); padding:28px; }
+    h1 { margin:0 0 6px; font-size:22px; }
+    p.sub { margin:0 0 24px; color:var(--muted); font-size:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:20px; }
+    .phone { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .tag { display:inline-block; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--border); }
+    .banner { border-radius:12px; padding:12px; font-size:13px; line-height:1.5; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .box { background:var(--elev); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13px; line-height:1.6; }
+    .btn { padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; background:var(--primary); color:#081C18; white-space:nowrap; }
+    .meta { font-size:12px; color:var(--muted); border-top:1px dashed var(--border); padding-top:10px; }
+  </style>
+</head>
+<body>
+  <h1>低保真交互原型 03 · 学习记录同步四态反馈与切号隔离（SE-04）</h1>
+  <p class="sub">替换吞错的 <code>catch(() =&gt; [])</code>，区分「有数据 / 正常空列表 / 局部暂败 / 会话失效」，并校验 <code>(userId, baseUrl, requestId)</code> 防止切号串写。</p>
+  <div class="grid">
+    <section class="phone">
+      <div><span class="tag" style="color:var(--warn);border-color:var(--warn);">状态 A · 局部请求超时（保留旧列表）</span></div>
+      <div class="banner" style="background:#2A2315;border-color:#F59E0B;">
+        <div><strong>部分数据未更新</strong><br /><span style="color:var(--muted);">词表同步超时，当前保留上次成功数据。</span></div>
+        <div class="btn">重试刷新</div>
+      </div>
+      <div class="box">
+        <strong>词本仍正常显示上次成功的 8 个词条：</strong><br />
+        • pragmatic（务实的）<br />
+        • ambiguous（模棱两可的）
+      </div>
+      <div class="meta">仅当服务端正常返回 <code>200 OK []</code> 时才清空列表；点击重试仅执行只读 GET 刷新。</div>
+    </section>
+
+    <section class="phone">
+      <div><span class="tag" style="color:var(--danger);border-color:var(--danger);">状态 B · 无缓存离线 / 会话失效</span></div>
+      <div class="banner" style="background:#2B171A;border-color:#F87171;">
+        <div><strong>网络连接失败（尚无本地缓存）</strong><br /><span style="color:var(--muted);">无法获取今日计划与词表，请联网后点击重试。</span></div>
+        <div class="btn">立即重试</div>
+      </div>
+      <div class="box">
+        若服务端返回 <code>HTTP 401/403</code>：切换为「登录状态已过期，请重新登录」，明确区别于“词本为空”。
+      </div>
+      <div class="meta">网络恢复后点击重试，仅拉取最新读视图，绝不重复提交答题或写入学习事件。</div>
+    </section>
+
+    <section class="phone">
+      <div><span class="tag" style="color:var(--info);border-color:var(--info);">状态 C · 切号并发串写拦截</span></div>
+      <div class="box">
+        <code>t=0</code>：账号 A 发起同步 <code>req#1</code>（弱网延迟 5s）<br />
+        <code>t=1</code>：退出 A 并登录账号 B，发起同步 <code>req#2</code><br />
+        <code>t=5</code>：账号 A 的 <code>req#1</code> 晚到返回
+      </div>
+      <div class="box" style="border-color:#60A5FA;">
+        <strong>归属校验：</strong><code>active.userId !== incoming.userId</code><br />
+        <strong>动作：</strong>直接丢弃 <code>req#1</code>，B 的词本、彩虹环与本地缓存零污染。
+      </div>
+      <div class="meta">同一账号快速连点刷新时，也通过 <code>requestId</code> 阻断旧响应覆盖新响应。</div>
+    </section>
+  </div>
+</body>
+</html>

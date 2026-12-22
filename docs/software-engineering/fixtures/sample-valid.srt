@@ -1,0 +1,9 @@
+1
+00:00:01,000 --> 00:00:03,500
+A pragmatic approach saves time.
+务实的方法能节省时间。
+
+2
+00:00:04,200 --> 00:00:07,800
+Avoid ambiguous terms in your specification.
+在规格说明中避免模棱两可的措辞。
