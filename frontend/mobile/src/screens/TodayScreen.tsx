@@ -22,12 +22,14 @@ import type {
   TrendsResponseV3,
 } from '../types/models';
 import { formatRatioLabel } from '../utils/ringMath';
+import type { SyncFeedbackBanner } from '../utils/syncState';
 
 interface Props {
   summary: SummaryResponseV3 | null;
   trends7d: TrendsResponseV3 | null;
   v3Available: boolean;
   offlineCached: boolean;
+  syncFeedback?: SyncFeedbackBanner;
   vocabCount: number;
   onRefresh: () => Promise<void>;
   onPressCenterPriority: () => void;
@@ -43,6 +45,7 @@ export function TodayScreen({
   trends7d,
   v3Available,
   offlineCached,
+  syncFeedback,
   vocabCount,
   onRefresh,
   onPressCenterPriority,
@@ -99,7 +102,37 @@ export function TodayScreen({
         </Pressable>
       </View>
 
-      {/* 离线缓存或旧后端兼容降级提示 */}
+      {/* 离线缓存、局部失败或会话失效提示（含一键只读重试） */}
+      {syncFeedback && syncFeedback.kind !== 'none' ? (
+        <View
+          style={[
+            styles.noticeBar,
+            {
+              backgroundColor:
+                syncFeedback.kind === 'auth_expired' ? palette.dangerBg : palette.warningBg,
+              borderColor:
+                syncFeedback.kind === 'auth_expired' ? palette.dangerBorder : palette.warningBorder,
+            },
+          ]}
+        >
+          <Ionicons
+            name={syncFeedback.kind === 'auth_expired' ? 'lock-closed-outline' : 'alert-circle-outline'}
+            size={18}
+            color={syncFeedback.kind === 'auth_expired' ? palette.danger : palette.warning}
+          />
+          <Text style={[styles.noticeText, { color: palette.textPrimary }]}>{syncFeedback.message}</Text>
+          <Pressable
+            onPress={() => {
+              handleRefresh().catch(() => {});
+            }}
+            accessibilityRole="button"
+            style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.primary }}
+          >
+            <Text style={{ color: palette.bg, fontSize: 12, fontWeight: '700' }}>重试</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       {offlineCached ? (
         <View style={[styles.noticeBar, { backgroundColor: palette.warningBg, borderColor: palette.warningBorder }]}>
           <Ionicons name="cloud-offline-outline" size={18} color={palette.warning} />
