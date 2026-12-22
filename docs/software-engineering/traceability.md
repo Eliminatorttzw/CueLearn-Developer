@@ -1,13 +1,12 @@
 # 全链路需求追踪矩阵（traceability.md）
 
-> **仓库**：[Eliminatorttzw/CueLearn-Developer](https://github.com/Eliminatorttzw/CueLearn-Developer)（基线 `5aa6b6c` / `v3.0.0`）
-> **规则**：随每个分支、PR、CI 与验证完成实时更新真实编号与链接；未发生的环节如实标记“待执行”。
+> **公开仓库**：[Eliminatorttzw/CueLearn-Developer](https://github.com/Eliminatorttzw/CueLearn-Developer)（上游基线 `5aa6b6c` / `v3.0.0`）
 
-| 需求 ID | 原功能映射 | 核心验收条件 | 关联用例 | GitHub Issue | 实现分支 / PR | 审查与 CI | 设备 / 运行证据 | 当前状态 |
+| 需求 ID | 原功能映射 | 验收条件 | 用例 | GitHub Issue | 关联 PR 与核心提交 | 审查与 CI 实录 | 运行/设备状态 | 当前结论 |
 |---|---|---|---|---|---|---|---|---|
-| **SE-01** | F07、F09 | SRT/VTT 起止时间正确、合法 0 秒保留、非法/倒序拦截 | TC01–TC04 | [#1](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/1) | `fix/se-subtitles`（待执行） | 待执行 | P0 已复现失败 | 进行中（规格已定） |
-| **SE-02** | F06–F08 | 两入口统一校验、坏文件/取消/写入失败保留旧字幕 | TC05–TC07 | [#2](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/2) | `fix/se-subtitles`（待执行） | 待执行 | 待验证 | 进行中（规格已定） |
-| **SE-03** | F09、F11、F13、F17 | 精确匹配 `media_key`、缺片不误播、未真实播放不计成功 | TC08–TC10 | [#3](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/3) | `fix/se-context-replay`（待执行） | 待执行 | 待验证 | 进行中（规格已定） |
-| **SE-04** | F03–F05、F12、F18 | 同步四态区分、局部失败保旧数据、切号零串写 | TC11–TC14 | [#4](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/4) | `fix/se-sync-state`（待执行） | 待执行 | 待验证 | 进行中（规格已定） |
-| **SE-05** | 全部模块 | 本地 `verify.py` 与 GitHub Actions 四组检查同源且全绿 | TC15 | [#5](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/5) | `ci/se-quality-checks`（待执行） | 待执行 | 待验证 | 进行中（规格已定） |
-| **SE-06** | F01–F20 | 升级 `3.1.0 (4)`、全套脱敏课程文档、部署说明与交付验收 | TC16 + F01–F20 | [#6](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/6) | `release/se-v3.1`（待执行） | 待执行 | 待验证 | 进行中（规格已定） |
+| **SE-01** | F07、F09 | 双格式起止时间正确、合法 0 秒保留、非法/倒序拦截 | TC01–TC04 | [#1](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/1) (Closed) | [PR #9](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/9) (`7c147ae`, `37a9da4`, `2738a87`) | 行级审查 [#r5020142840](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/9#discussion_r5020142840) · [CI 51105709441](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/runs/51105709441) | Red→Green 本地+CI 全绿 | ✅ 自动化完成 |
+| **SE-02** | F06–F08 | 两入口统一校验、坏文件/取消/写入失败保留旧字幕 | TC05–TC07 | [#2](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/2) (Closed) | [PR #9](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/9) (`c663664`, `2738a87`) | [CI 51105709441](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/runs/51105709441) 全绿 | 隔离+故障注入全绿（待真机目测） | ✅ 自动化完成 |
+| **SE-03** | F09、F11、F13、F17 | 精确匹配 `media_key`、缺片不误播、防虚假回听计数 | TC08–TC10 | [#3](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/3) (Closed) | [PR #10](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/10) (`7ddccad`, `60c5649`) | 行级审查 [#r5020187411](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/10#discussion_r5020187411) · [CI 51106500117](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/runs/51106500117) | 逻辑与状态机全绿（待真机目测） | ✅ 自动化完成 |
+| **SE-04** | F03–F05、F12、F18 | 同步四态区分、局部失败保旧数据、切号零串写 | TC11–TC14 | [#4](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/4) (Closed) | [PR #11](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/11) (`4693f3e`) | 自审 [#c7958430369](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/11#issuecomment-7958430369) · [CI 51107192510](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/runs/51107192510) | 并发与容错单测全绿（待真机目测） | ✅ 自动化完成 |
+| **SE-05** | 全部模块 | 本地 `verify.py` 与 GitHub Actions 四组检查同源且全绿 | TC15 | [#5](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/5) (Closed) | [PR #8](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/8) (`61f9336`) | [CI 51104648024](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/runs/51104648024) + 连续 10 次全绿 | 本地 + Ubuntu Runner 均全绿 | ✅ 已完成 |
+| **SE-06** | F01–F20 | 升级 `3.1.0 (4)`、全套脱敏课程文档、部署说明与交付验收 | TC16 + F01–F20 | [#6](https://github.com/Eliminatorttzw/CueLearn-Developer/issues/6) | `release/se-v3.1`（PR #12） | 本 PR CI 核验中 | 配置与全量回归全绿；APK 构建与个人反思末句待本人签收 | 🔄 交付收尾 |
