@@ -66,10 +66,10 @@ for (const rel of requiredFiles) {
   assert.ok(!/LiquidGlass|BlurView|LinearGradient|FloatingGlassTabBar/.test(txt), `${rel} 仍残留旧玻璃组件引用`);
 }
 
-// 4. 校验 app.json 版本递增与深浅跟随系统配置
+// 4. 校验 app.json 版本递增（v3.1.0 / versionCode=4）与深浅跟随系统配置
 const appJson = JSON.parse(fs.readFileSync(path.join(mobileRoot, 'app.json'), 'utf8'));
-assert.equal(appJson.expo.version, '3.0.0');
-assert.equal(appJson.expo.android.versionCode, 3);
+assert.equal(appJson.expo.version, '3.1.0');
+assert.equal(appJson.expo.android.versionCode, 4);
 assert.equal(appJson.expo.userInterfaceStyle, 'automatic');
 assert.equal(appJson.expo.android.package, 'com.cuelearn.mobile');
 
