@@ -22,6 +22,7 @@ import {
   submitReviewFollowup,
   submitReviewV3,
 } from '../services/api';
+import { isLocalFileAvailable } from '../services/storage';
 import { SPACING, useAppTheme } from '../theme/tokens';
 import type {
   AlternativeActionV3,
@@ -37,6 +38,7 @@ import type {
   VocabItemRecord,
   WordContextRecord,
 } from '../types/models';
+import { resolveReplayMedia } from '../utils/replayResolver';
 import { formatSeconds } from '../utils/subtitleParser';
 
 export interface ReviewLaunchRequest {
@@ -241,23 +243,18 @@ export function ReviewScreen({
   };
 
   const handleReplay = () => {
-    if (!context) {
-      Alert.alert('暂无原句出处', '该词尚未绑定视频原句，可直接查看词义并完成下方文字练习。');
-      return;
-    }
-    const media = mediaList.find((m) => m.mediaKey === context.media_key) ?? mediaList[0];
-    if (!media) {
-      Alert.alert('本机未找到视频', '请前往「学习」页重新关联该视频文件；缺片时仍可完成文字巩固。');
-      return;
-    }
-    onReplayContext({
-      mediaKey: media.mediaKey,
-      startSeconds: context.start_seconds,
-      endSeconds: context.end_seconds,
-      sentence: context.sentence,
+    const resolved = resolveReplayMedia({
+      context,
       word: launch.vocab.word,
+      mediaList,
+      fileExists: isLocalFileAvailable,
       returnToReview: true,
     });
+    if (!resolved.ok) {
+      Alert.alert(resolved.title, resolved.message);
+      return;
+    }
+    onReplayContext(resolved.target);
   };
 
   const handleSelectAlternative = (alt: AlternativeActionV3) => {

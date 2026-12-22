@@ -15,6 +15,7 @@ import {
 import { ActionButton, EmptyStateBox, SurfaceCard } from '../components/AppScaffold';
 import { COURSE_DICTIONARY } from '../data/courseDictionary';
 import { deleteVocabularyItem } from '../services/api';
+import { isLocalFileAvailable } from '../services/storage';
 import { RADIUS, SPACING, useAppTheme } from '../theme/tokens';
 import type {
   AuthSession,
@@ -24,6 +25,7 @@ import type {
   VocabItemRecord,
   WordContextRecord,
 } from '../types/models';
+import { resolveReplayMedia } from '../utils/replayResolver';
 import { formatSeconds } from '../utils/subtitleParser';
 
 type FilterMode = 'all' | 'practiced' | 'unpracticed' | 'no_quiz';
@@ -93,22 +95,17 @@ export function VocabScreen({
 
   const handleTriggerReplay = (vocab: VocabItemRecord) => {
     const ctx = contextList.find((c) => c.word_item === vocab.id);
-    if (!ctx) {
-      Alert.alert('暂无原句出处', '该词尚未绑定视频原句。');
-      return;
-    }
-    const localMedia = mediaList.find((m) => m.mediaKey === ctx.media_key) ?? mediaList[0];
-    if (!localMedia) {
-      Alert.alert('本机未找到视频', '请先在「学习」页重新导入对应视频文件；缺片时仍可继续完成文字复习。');
-      return;
-    }
-    onReplayContext({
-      mediaKey: localMedia.mediaKey,
-      startSeconds: ctx.start_seconds,
-      endSeconds: ctx.end_seconds,
-      sentence: ctx.sentence,
+    const resolved = resolveReplayMedia({
+      context: ctx,
       word: vocab.word,
+      mediaList,
+      fileExists: isLocalFileAvailable,
     });
+    if (!resolved.ok) {
+      Alert.alert(resolved.title, resolved.message);
+      return;
+    }
+    onReplayContext(resolved.target);
   };
 
   const handleDeleteWord = (item: VocabItemRecord) => {

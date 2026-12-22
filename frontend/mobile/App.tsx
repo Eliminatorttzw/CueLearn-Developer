@@ -1,7 +1,7 @@
 /** CueLearn Android v3 主入口（原创「光谱书签」深浅双主题 + 实色固定四栏底栏 + 完整返回栈与账号隔离）。 */
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { type MainTabKey, SolidTabBar } from './src/components/SolidTabBar';
@@ -29,6 +29,7 @@ import {
   clearSession,
   clearUserVolatileCache,
   DEFAULT_API_BASE_URL,
+  isLocalFileAvailable,
   loadApiBaseUrl,
   loadCachedSummary,
   loadLocalMediaList,
@@ -240,8 +241,21 @@ function MainAppContent() {
   };
 
   const handleOpenReplay = (target: ReplayTarget) => {
-    const found = mediaList.find((m) => m.mediaKey === target.mediaKey) ?? mediaList[0];
-    if (!found) return;
+    const found = mediaList.find((m) => m.mediaKey === target.mediaKey);
+    if (!found) {
+      Alert.alert(
+        '本机缺少原句对应视频',
+        '未在本机找到该原句所属视频（为避免误播，不会播放其他视频）。请前往「学习」页重新关联原视频。'
+      );
+      return;
+    }
+    if (!isLocalFileAvailable(found.videoUri)) {
+      Alert.alert(
+        '原视频文件已移动或清理',
+        '原句关联的本机视频文件已失效，请前往「学习」页重新导入对应视频。'
+      );
+      return;
+    }
     setReplayTarget(target);
     setActiveMedia(found);
   };
