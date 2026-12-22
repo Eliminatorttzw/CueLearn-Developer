@@ -75,6 +75,10 @@ export function PlayerScreen({
     cuesRef.current = cues;
   }, [cues]);
 
+  useEffect(() => {
+    replayConfirmedRef.current = false;
+  }, [replayTarget]);
+
   const player = useVideoPlayer(media.videoUri, (p) => {
     p.loop = false;
     p.timeUpdateEventInterval = 0.25;

@@ -195,6 +195,18 @@ const ctxA = {
     false,
     '同一回听的重复 timeUpdate 回调不得重复计数'
   );
+  assert.equal(
+    evaluateReplayConfirmation({
+      target: { ...target, startSeconds: Number.NaN },
+      currentTime: 10.4,
+      isPlaying: true,
+      alreadyConfirmed: false,
+      hasPlayerError: false,
+      effectiveEndSeconds: 13.5,
+    }).shouldConfirm,
+    false,
+    '异常 NaN 起始时间不得误触确认'
+  );
 }
 
-console.log('REPLAY_RESOLVER_TESTS_PASSED | TC08-TC10 verified');
+console.log('REPLAY_RESOLVER_TESTS_PASSED | TC08-TC10 + NaN guard verified');

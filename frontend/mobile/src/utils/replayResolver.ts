@@ -121,7 +121,12 @@ export function evaluateReplayConfirmation(params: {
   if (!target || !isPlaying || hasPlayerError || alreadyConfirmed) {
     return { shouldConfirm: false, durationMs: 0 };
   }
-  if (!Number.isFinite(currentTime)) {
+  if (
+    !Number.isFinite(currentTime) ||
+    !Number.isFinite(target.startSeconds) ||
+    target.startSeconds < 0 ||
+    !Number.isFinite(effectiveEndSeconds)
+  ) {
     return { shouldConfirm: false, durationMs: 0 };
   }
 
