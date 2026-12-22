@@ -1,12 +1,12 @@
 <div align="center">
 
-# CueLearn Android v3
+# CueLearn-Developer（CueLearn Android v3.1）
 
-**光谱书签 × 四段彩虹学习环 × 19 维零泄漏行为预测的英语视频词汇自适应复习 App**
+**现代软件工程个人大作业：AI 辅助开发工作流构建与 CueLearn Android v3.1 可靠性迭代**
 
-*深浅双主题纯实色高对比界面 · 视频留本地、行为上云 · 7 级 AI 教学策略 · Orange3 双目标严谨建模闭环*
+*基于上游 [CueLearn-Android `v3.0.0 (5aa6b6c)`](https://github.com/Eliminatorttzw/CueLearn-Android/tree/5aa6b6ca195d784ee78cf24d7c9a42465b176dbf) 独立建仓 · 规格先行 × 统一自动化门禁 × GitHub Actions 4 组 CI × PR 行级审查闭环*
 
-[![Release](https://img.shields.io/badge/Release-v3.0.0_Spectrum-4E8DFF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Eliminatorttzw/CueLearn-Android/releases/tag/v3.0.0)
+[![SE CI](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/workflows/se-ci.yml/badge.svg)](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/workflows/se-ci.yml)
 [![React Native](https://img.shields.io/badge/React_Native-Expo_SDK_58-10131B?style=for-the-badge&logo=expo&logoColor=white)](#快速开始)
 [![FastAPI](https://img.shields.io/badge/FastAPI-v3_Adaptive_Ring-16B8A6?style=for-the-badge&logo=fastapi&logoColor=white)](#机器学习与-orange-建模)
 [![PocketBase](https://img.shields.io/badge/PocketBase-v0.40.4-F59E0B?style=for-the-badge&logo=pocketbase&logoColor=10131B)](#后端数据设计与实时入库)
@@ -15,13 +15,28 @@
 
 <br />
 
-[立即下载 Android APK (v3.0.0)](https://github.com/Eliminatorttzw/CueLearn-Android/releases/tag/v3.0.0) · [v3 核心升级](#v3-核心升级亮点) · [系统架构](#系统架构与闭环流程) · [双目标 ML 模型](#机器学习与-orange-建模) · [快速部署](#快速开始)
+[📘 课程评阅总导航 (00-index.md)](docs/software-engineering/00-index.md) · [工作流与工具链](docs/software-engineering/01-workflow.md) · [需求与设计](docs/software-engineering/03-requirements-spec.md) · [PR 与代码审查](docs/software-engineering/08-git-and-review.md) · [测试与 CI 报告](docs/software-engineering/10-test-report.md) · [v3.1 部署与交付](docs/software-engineering/11-delivery.md)
 
 </div>
 
 ---
 
-## 项目简介
+## 现代软件工程个人大作业入口（v3.1.0 课程增量）
+
+> **说明**：本公开仓库 `Eliminatorttzw/CueLearn-Developer` 以原项目 `CueLearn-Android` 的 `v3.0.0`（`5aa6b6c`）作为历史基线建立，`5aa6b6c` 之后的全部 Issue（`#1`–`#6`）、功能分支、Pull Request（`#7`–`#12`）、行级代码审查、GitHub Actions 持续集成与 `v3.1.0` 文档/代码改进均为本门课程个人大作业的增量成果。
+
+| 评阅入口 | 对应材料与公开链接 |
+|---|---|
+| **教师总导航（按 100 分评分表索引）** | [docs/software-engineering/00-index.md](docs/software-engineering/00-index.md) |
+| **任务一 · 工作流、工具链与工程规范（40 分）** | [01-workflow.md](docs/software-engineering/01-workflow.md) · [02-toolchain.md](docs/software-engineering/02-toolchain.md) · [05-coding-standards.md](docs/software-engineering/05-coding-standards.md) · [06-ai-collaboration.md](docs/software-engineering/06-ai-collaboration.md) |
+| **任务二 · 规格、系统设计与 3 组离线原型** | [03-requirements-spec.md](docs/software-engineering/03-requirements-spec.md) · [04-system-design.md](docs/software-engineering/04-system-design.md) · [prototypes/](docs/software-engineering/prototypes/) |
+| **任务二 · 分支、PR 与行级代码审查闭环** | [08-git-and-review.md](docs/software-engineering/08-git-and-review.md) · [traceability.md](docs/software-engineering/traceability.md) · [GitHub PR 列表](https://github.com/Eliminatorttzw/CueLearn-Developer/pulls?q=is%3Apr) |
+| **任务二 · 测试用例、报告与 4 组 CI 实录** | [09-test-cases.md](docs/software-engineering/09-test-cases.md) · [10-test-report.md](docs/software-engineering/10-test-report.md) · [GitHub Actions](https://github.com/Eliminatorttzw/CueLearn-Developer/actions) |
+| **任务二 · AI 协作实录、交付手册与个人反思** | [07-ai-interactions.md](docs/software-engineering/07-ai-interactions.md) · [11-delivery.md](docs/software-engineering/11-delivery.md) · [12-personal-reflection.md](docs/software-engineering/12-personal-reflection.md) |
+
+---
+
+## 原项目基线简介（CueLearn Android v3.0.0）
 
 许多英语学习者习惯通过观看英文短视频练习听力与积累词汇，但在真实复习中普遍面临**“原句里能认出、换个新语境就卡壳”**的迁移盲区，以及**“只见生词总数、不知今日复习重心”**的计划盲区。
 
