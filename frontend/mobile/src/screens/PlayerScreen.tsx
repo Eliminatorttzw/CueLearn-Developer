@@ -17,7 +17,7 @@ import { ActionButton, SurfaceCard } from '../components/AppScaffold';
 import { lookupLocalWord, normalizeWord } from '../data/courseDictionary';
 import { collectWordWithContext, recordStudyBehavior } from '../services/api';
 import {
-  persistSubtitleForMedia,
+  prepareSubtitleReplaceForMedia,
   readLocalSubtitleText,
   updateMediaProgress,
 } from '../services/storage';
@@ -125,16 +125,40 @@ export function PlayerScreen({
       });
       if (res.canceled || !res.assets?.length) return;
       const asset = res.assets[0];
-      const saved = await persistSubtitleForMedia(session.userId, media.mediaKey, asset.uri, asset.name);
-      const parsed = parseSubtitleText(saved.subtitleText);
-      if (parsed.length === 0) {
-        Alert.alert('字幕解析为空', '请选择 UTF-8 编码的标准 .srt 或 .vtt 字幕文件');
+      const prep = await prepareSubtitleReplaceForMedia(
+        session.userId,
+        media.mediaKey,
+        asset.uri,
+        asset.name
+      );
+      if (prep.status === 'cancelled') return;
+      if (prep.status === 'invalid') {
+        Alert.alert(prep.title, prep.message);
         return;
       }
-      setCues(parsed);
-      setSubtitleHash(saved.subtitleHash);
-      onMediaUpdated();
-      setToastMsg(`已导入 ${parsed.length} 句双语字幕`);
+
+      const applyCommit = async () => {
+        try {
+          const committed = await prep.commit();
+          setCues(committed.cues);
+          setSubtitleHash(committed.subtitleHash);
+          onMediaUpdated();
+          const skipSuffix =
+            committed.stats.skippedCount > 0 ? `（跳过 ${committed.stats.skippedCount} 句异常块）` : '';
+          setToastMsg(`已导入 ${committed.cues.length} 句双语字幕${skipSuffix}`);
+        } catch (err) {
+          Alert.alert('导入字幕失败', err instanceof Error ? err.message : '保存失败，原有字幕已保留');
+        }
+      };
+
+      if (prep.needsConfirmation) {
+        Alert.alert(prep.confirmTitle, prep.confirmMessage, [
+          { text: '取消（保留原字幕）', style: 'cancel' },
+          { text: `确认替换 (${prep.validCount} 句)`, onPress: () => void applyCommit() },
+        ]);
+        return;
+      }
+      await applyCommit();
     } catch (err) {
       Alert.alert('导入字幕失败', err instanceof Error ? err.message : '请重试');
     }

@@ -5,10 +5,14 @@ import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ActionButton, EmptyStateBox, SectionHeader, SurfaceCard } from '../components/AppScaffold';
-import { isLocalFileAvailable, persistPickedVideo, persistSubtitleForMedia } from '../services/storage';
+import {
+  isLocalFileAvailable,
+  persistPickedVideo,
+  prepareSubtitleReplaceForMedia,
+} from '../services/storage';
 import { SPACING, useAppTheme } from '../theme/tokens';
 import type { LocalMediaEntry } from '../types/models';
-import { formatSeconds, parseSubtitleText } from '../utils/subtitleParser';
+import { formatSeconds } from '../utils/subtitleParser';
 
 interface Props {
   userId: string;
@@ -60,14 +64,36 @@ export function LearnScreen({
       });
       if (res.canceled || !res.assets?.length) return;
       const asset = res.assets[0];
-      const saved = await persistSubtitleForMedia(userId, entry.mediaKey, asset.uri, asset.name);
-      const parsed = parseSubtitleText(saved.subtitleText);
-      if (parsed.length === 0) {
-        Alert.alert('字幕解析为空', '请选择 UTF-8 编码的标准 .srt 或 .vtt 字幕文件');
+      const prep = await prepareSubtitleReplaceForMedia(userId, entry.mediaKey, asset.uri, asset.name);
+      if (prep.status === 'cancelled') return;
+      if (prep.status === 'invalid') {
+        Alert.alert(prep.title, prep.message);
         return;
       }
-      onMediaImported({ ...entry, subtitleUri: saved.subtitleUri, subtitleHash: saved.subtitleHash });
-      Alert.alert('字幕已关联', `已匹配 ${parsed.length} 句双语字幕，点击视频即可进入学习。`);
+
+      const applyCommit = async () => {
+        try {
+          const committed = await prep.commit();
+          onMediaImported(committed.updatedEntry);
+          const skipSuffix =
+            committed.stats.skippedCount > 0 ? `（已跳过 ${committed.stats.skippedCount} 句异常块）` : '';
+          Alert.alert(
+            '字幕已安全更新',
+            `已匹配 ${committed.cues.length} 句双语字幕${skipSuffix}，点击视频即可进入学习。`
+          );
+        } catch (err) {
+          Alert.alert('关联字幕失败', err instanceof Error ? err.message : '保存失败，原有字幕已保留');
+        }
+      };
+
+      if (prep.needsConfirmation) {
+        Alert.alert(prep.confirmTitle, prep.confirmMessage, [
+          { text: '取消（保留原字幕）', style: 'cancel' },
+          { text: `确认替换 (${prep.validCount} 句)`, onPress: () => void applyCommit() },
+        ]);
+        return;
+      }
+      await applyCommit();
     } catch (err) {
       Alert.alert('关联字幕失败', err instanceof Error ? err.message : '请重试');
     }
