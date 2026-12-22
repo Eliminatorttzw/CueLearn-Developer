@@ -1,0 +1,149 @@
+name: SE Quality Checks (CueLearn-Developer)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: se-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile:
+    name: Mobile (tsc + unit + doc guard)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/mobile/package-lock.json
+
+      - name: Install locked mobile dependencies
+        working-directory: frontend/mobile
+        run: npm ci --no-audit --no-fund
+
+      - name: Run mobile verification suite
+        run: python3 scripts/se/verify.py --suite mobile --out .local/se-v31/ci-reports/mobile
+
+      - name: Upload mobile verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-mobile
+          path: .local/se-v31/ci-reports/mobile
+
+  backend:
+    name: Backend (adaptive ring & policy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install backend + ML + dev dependencies
+        working-directory: services/inference
+        run: uv sync --extra ml --group dev
+
+      - name: Download and verify PocketBase 0.40.4
+        run: |
+          mkdir -p "$RUNNER_TEMP/pb"
+          curl -fsSL "https://github.com/pocketbase/pocketbase/releases/download/v0.40.4/pocketbase_0.40.4_linux_amd64.zip" -o "$RUNNER_TEMP/pb/pocketbase_0.40.4_linux_amd64.zip"
+          curl -fsSL "https://github.com/pocketbase/pocketbase/releases/download/v0.40.4/checksums.txt" -o "$RUNNER_TEMP/pb/checksums.txt"
+          (cd "$RUNNER_TEMP/pb" && sha256sum --ignore-missing -c checksums.txt)
+          unzip -q "$RUNNER_TEMP/pb/pocketbase_0.40.4_linux_amd64.zip" -d "$RUNNER_TEMP/pb"
+          chmod +x "$RUNNER_TEMP/pb/pocketbase"
+          "$RUNNER_TEMP/pb/pocketbase" --version
+
+      - name: Run backend suite
+        env:
+          SE_PYTHON: ${{ github.workspace }}/services/inference/.venv/bin/python
+          PB_BINARY: ${{ runner.temp }}/pb/pocketbase
+        run: python3 scripts/se/verify.py --suite backend --out .local/se-v31/ci-reports/backend
+
+      - name: Upload backend verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-backend
+          path: .local/se-v31/ci-reports/backend
+
+  contract:
+    name: Contract (live temp PocketBase + API)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install backend + ML + dev dependencies
+        working-directory: services/inference
+        run: uv sync --extra ml --group dev
+
+      - name: Download and verify PocketBase 0.40.4
+        run: |
+          mkdir -p "$RUNNER_TEMP/pb"
+          curl -fsSL "https://github.com/pocketbase/pocketbase/releases/download/v0.40.4/pocketbase_0.40.4_linux_amd64.zip" -o "$RUNNER_TEMP/pb/pocketbase_0.40.4_linux_amd64.zip"
+          curl -fsSL "https://github.com/pocketbase/pocketbase/releases/download/v0.40.4/checksums.txt" -o "$RUNNER_TEMP/pb/checksums.txt"
+          (cd "$RUNNER_TEMP/pb" && sha256sum --ignore-missing -c checksums.txt)
+          unzip -q "$RUNNER_TEMP/pb/pocketbase_0.40.4_linux_amd64.zip" -d "$RUNNER_TEMP/pb"
+          chmod +x "$RUNNER_TEMP/pb/pocketbase"
+
+      - name: Run contract suite
+        env:
+          SE_PYTHON: ${{ github.workspace }}/services/inference/.venv/bin/python
+          PB_BINARY: ${{ runner.temp }}/pb/pocketbase
+        run: python3 scripts/se/verify.py --suite contract --out .local/se-v31/ci-reports/contract
+
+      - name: Upload contract verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-contract
+          path: .local/se-v31/ci-reports/contract
+
+  model:
+    name: Model (anti-leakage & golden parity)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install backend + ML + dev dependencies
+        working-directory: services/inference
+        run: uv sync --extra ml --group dev
+
+      - name: Run model integrity suite
+        env:
+          SE_PYTHON: ${{ github.workspace }}/services/inference/.venv/bin/python
+        run: python3 scripts/se/verify.py --suite model --out .local/se-v31/ci-reports/model
+
+      - name: Upload model verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-model
+          path: .local/se-v31/ci-reports/model
