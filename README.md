@@ -7,6 +7,7 @@
 *基于上游 [CueLearn-Android `v3.0.0 (5aa6b6c)`](https://github.com/Eliminatorttzw/CueLearn-Android/tree/5aa6b6ca195d784ee78cf24d7c9a42465b176dbf) 独立建仓 · 规格先行 × 统一自动化门禁 × GitHub Actions 4 组 CI × PR 行级审查闭环*
 
 [![SE CI](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/workflows/se-ci.yml/badge.svg)](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/workflows/se-ci.yml)
+[![Release v3.1.0](https://img.shields.io/badge/Release-v3.1.0_SE_Delivery-4E8DFF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0)
 [![React Native](https://img.shields.io/badge/React_Native-Expo_SDK_58-10131B?style=for-the-badge&logo=expo&logoColor=white)](#快速开始)
 [![FastAPI](https://img.shields.io/badge/FastAPI-v3_Adaptive_Ring-16B8A6?style=for-the-badge&logo=fastapi&logoColor=white)](#机器学习与-orange-建模)
 [![PocketBase](https://img.shields.io/badge/PocketBase-v0.40.4-F59E0B?style=for-the-badge&logo=pocketbase&logoColor=10131B)](#后端数据设计与实时入库)
@@ -33,6 +34,7 @@
 | **任务二 · 分支、PR 与行级代码审查闭环** | [08-git-and-review.md](docs/software-engineering/08-git-and-review.md) · [traceability.md](docs/software-engineering/traceability.md) · [GitHub PR 列表](https://github.com/Eliminatorttzw/CueLearn-Developer/pulls?q=is%3Apr) |
 | **任务二 · 测试用例、报告与 4 组 CI 实录** | [09-test-cases.md](docs/software-engineering/09-test-cases.md) · [10-test-report.md](docs/software-engineering/10-test-report.md) · [GitHub Actions](https://github.com/Eliminatorttzw/CueLearn-Developer/actions) |
 | **任务二 · AI 协作实录、交付手册与个人反思** | [07-ai-interactions.md](docs/software-engineering/07-ai-interactions.md) · [11-delivery.md](docs/software-engineering/11-delivery.md) · [12-personal-reflection.md](docs/software-engineering/12-personal-reflection.md) |
+| **最终软件成果 · v3.1.0 签名 Android APK** | [GitHub Release v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0)（`74.56 MB`，EAS Build `9a5e33a3`，附 `SHA256SUMS.txt` 与测试字幕夹具） |
 
 ---
 

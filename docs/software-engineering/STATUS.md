@@ -16,9 +16,9 @@
 | P4 字幕解析与换字幕 | `fix/se-subtitles` ([PR #9](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/9)) | ✅ 已合并 (`7c12bbc`) | Red→Green 修复 SE-01/SE-02；完成行级 Review + 修复闭环；[Run 51105709441](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/runs/51105709441) 全绿；Issue `#1/#2` 关闭 |
 | P4 原句回听保护 | `fix/se-context-replay` ([PR #10](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/10)) | ✅ 已合并 (`2f914e1`) | 清除全部 `?? mediaList[0]`；完成行级 Review + 修复闭环；[Run 51106500117](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/runs/51106500117) 全绿；Issue `#3` 关闭 |
 | P4 同步容错与隔离 | `fix/se-sync-state` ([PR #11](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/11)) | ✅ 已合并 (`ca20d16`) | 四态状态机、局部失败保旧缓存与切号隔离；[Run 51107192510](https://github.com/Eliminatorttzw/CueLearn-Developer/actions/runs/51107192510) 全绿；Issue `#4` 关闭 |
-| P5/P6 交付与总结 | `release/se-v3.1`（PR `#12`） | 🔄 收尾合入中 | 版本升级 `3.1.0 (4)`；本地 `verify.py --suite all` 全部通过；补齐 `00-index.md`、`07`、`08`、`10`、`11`、`12` 与 `README.md` 入口 |
+| P5/P6 交付与发布 | `release/se-v3.1` ([PR #12](https://github.com/Eliminatorttzw/CueLearn-Developer/pull/12)) + `v3.1.0` Release | ✅ 已发布候选包 | 版本升级 `3.1.0 (4)` 已合入 `main`（`1969762`）；EAS Build `9a5e33a3` 成功产出 `74.56 MB` 签名 APK 并发布至 [Release v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0) |
 
 ## 仍需学生本人完成或确认的事项
 
-1. **定稿个人反思与课程红字末句**：在 `docs/software-engineering/12-personal-reflection.md`（以及 README 总结末句）亲笔补充个人反思与“对未来 AI 支持下的软件开发及软件工程发展的基本判断”。
-2. **可选：触发 Expo EAS 云构建发布 `v3.1.0` APK 与真机体验**：在确认 Expo 账号配额与签名后运行 `npx eas-cli build --platform android --profile preview`，将 APK 与 `SHA256SUMS.txt` 发布至 `CueLearn-Developer` Releases，并录制简短真机演示留档。
+1. **手写个人反思与课程红字末句**：填写已生成的 Word 总结文档并交回，同步更新 `12-personal-reflection.md` 与相关总结文档。
+2. **真机安装试用与截图回传**：使用已发布的 `CueLearn-v3.1.0-android.apk` 在 Android 手机实测核心链路并回传截图，用于补充归档 `TC16` 与 `F01–F13` 真机证据。

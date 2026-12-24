@@ -32,5 +32,5 @@
 
 ## 三、待本人最终签收说明（诚实标注）
 
-- **个人反思与末句未来判断**：[12-personal-reflection.md](12-personal-reflection.md) 已整理客观贡献分界与反思框架，末句“对未来 AI 支持下软件开发及软件工程发展的基本判断”留待学生本人亲自撰写定稿后提交。
-- **v3.1.0 Android APK 云构建与真机验收**：本机无 Android SDK / 真机直连，且 EAS 云构建涉及签名凭据与配额，因此 `v3.1.0` APK 与真机交互（TC16 及物理触控项）如实标注为“自动化已通过 / 待真机实测与 EAS 构建发布”。
+- **个人反思与末句未来判断**：[12-personal-reflection.md](12-personal-reflection.md) 已整理客观贡献分界与反思框架，末句“对未来 AI 支持下软件开发及软件工程发展的基本判断”待学生本人亲笔定稿并同步更新。
+- **v3.1.0 Android APK 真机截图归档**：`v3.1.0` 签名 APK 已通过 Expo EAS 云构建完成并发布至 [GitHub Release v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0)（SHA-256：`9745c45f45f0041e52dbd1626d193b7edb72308721a502ebda7974463ec4522d`），真机试装截图（`TC16`）待安装实测后补充入库。

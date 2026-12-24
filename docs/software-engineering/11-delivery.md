@@ -13,7 +13,7 @@
 | 本地与 CI 统一自动化验证 | `scripts/se/verify.py` + `.github/workflows/se-ci.yml`（4 组套件全绿） | ✅ 已交付并跑通 | 见下方第 2 节复现命令 |
 | 本地后端一键运行环境 | PocketBase `v0.40.4`（含增量迁移）+ FastAPI Python 3.13 + Orange3 `review_model.pkcls` | ✅ 已通过真实临时库测试 | 见下方第 3 节部署命令 |
 | 可离线预览交互原型 | 换字幕保护、缺片回听提示、局部同步失败 3 组原型 | ✅ 已交付 | 浏览器打开 `docs/software-engineering/prototypes/*.html` |
-| Android v3.1.0 独立 APK | 候选版本 `3.1.0 (versionCode=4)`，兼容 `com.cuelearn.mobile` 覆盖升级 | ⏳ 待触发 EAS 云构建并发布 Release | 见下方第 4 节构建步骤（上游 `v3.0.0` 基线包可参考 [CueLearn-Android v3.0.0](https://github.com/Eliminatorttzw/CueLearn-Android/releases/tag/v3.0.0)） |
+| Android v3.1.0 独立 APK | 候选版本 `3.1.0 (versionCode=4)`，包名 `com.cuelearn.mobile`（`74.56 MB`，SHA-256 已核验） | ✅ 已通过 EAS 云构建并发布 Release（待真机截图归档） | [GitHub Release v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0) · [EAS Build 9a5e33a3](https://expo.dev/accounts/eliminatorttzw/projects/cuelearn-mobile/builds/9a5e33a3-d8f9-4c7b-a145-d621ff34fd2c) |
 
 ---
 
@@ -65,18 +65,20 @@ uv run uvicorn src.main:app --host 0.0.0.0 --port 8000
 
 ## 4. Android v3.1.0 候选 APK 构建、安装与使用说明
 
-### 4.1 构建方式（保留原应用身份与签名兼容）
-- **本机环境实况**：当前开发机未安装 Android SDK / `adb`（`ANDROID_HOME` 为空），无法执行离线 Gradle 编译。
-- **推荐云构建（Expo EAS，复用既有 `com.cuelearn.mobile` 签名凭据）**：
-  ```bash
-  cd frontend/mobile
-  npx eas-cli build --platform android --profile preview
-  ```
-- 下载产出 APK 后，生成校验值并在本仓库发布 `v3.1.0` Release：
-  ```bash
-  sha256sum CueLearn-v3.1.0-android.apk > SHA256SUMS.txt
-  gh release create v3.1.0 CueLearn-v3.1.0-android.apk SHA256SUMS.txt --repo Eliminatorttzw/CueLearn-Developer --title "CueLearn Android v3.1.0 (SE Course Delivery)"
-  ```
+### 4.1 实际构建记录与校验信息（EAS 云构建已完成）
+- **构建平台**：Expo EAS Build（`preview` profile，`android.buildType = apk`）
+- **Build ID**：[`9a5e33a3-d8f9-4c7b-a145-d621ff34fd2c`](https://expo.dev/accounts/eliminatorttzw/projects/cuelearn-mobile/builds/9a5e33a3-d8f9-4c7b-a145-d621ff34fd2c)
+- **源码提交**：`19697626111c5f9dc37295728ca608c2ef2b49bd`
+- **包名与版本**：`com.cuelearn.mobile` · `3.1.0`（`versionCode = 4`，沿用既有签名密钥，支持覆盖安装）
+- **产物大小**：`78,185,866` bytes（`74.56 MB`），已核验包含 `AndroidManifest.xml` 与 `META-INF/` 签名目录
+- **SHA-256**：`9745c45f45f0041e52dbd1626d193b7edb72308721a502ebda7974463ec4522d`
+- **公开下载页**：[https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0)（含 `CueLearn-v3.1.0-android.apk`、`SHA256SUMS.txt` 及 3 份测试字幕夹具）
+
+如需从源码重新构建：
+```bash
+cd frontend/mobile
+npx eas-cli build --platform android --profile preview
+```
 
 ### 4.2 核心使用路径与离线可体验功能
 1. **视频与字幕导入（SE-01 / SE-02）**：进入「学习」页导入本地 MP4（可复用上游 v3.0.0 Release 附带的 `cuelearn_demo_context.mp4`）与本仓库 `docs/software-engineering/fixtures/sample-valid.srt` 或 `sample-mixed.vtt`，验证正常解析、部分坏行确认弹窗以及选坏字幕保留原字幕保护。
