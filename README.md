@@ -16,7 +16,7 @@
 
 <br />
 
-[📘 课程评阅总导航 (00-index.md)](docs/software-engineering/00-index.md) · [工作流与工具链](docs/software-engineering/01-workflow.md) · [需求与设计](docs/software-engineering/03-requirements-spec.md) · [PR 与代码审查](docs/software-engineering/08-git-and-review.md) · [测试与 CI 报告](docs/software-engineering/10-test-report.md) · [v3.1 部署与交付](docs/software-engineering/11-delivery.md)
+[📘 教师评分阅读指南](docs/software-engineering/00-teacher-review-guide.md) · [100 分评阅总导航](docs/software-engineering/00-index.md) · [工作流与工具链](docs/software-engineering/01-workflow.md) · [PR 与代码审查](docs/software-engineering/08-git-and-review.md) · [测试与真机实拍](docs/software-engineering/10-test-report.md) · [下载 v3.1.0 APK](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0)
 
 </div>
 
@@ -28,13 +28,36 @@
 
 | 评阅入口 | 对应材料与公开链接 |
 |---|---|
-| **教师总导航（按 100 分评分表索引）** | [docs/software-engineering/00-index.md](docs/software-engineering/00-index.md) |
+| **教师评分阅读指南（推荐首选）** | [docs/software-engineering/00-teacher-review-guide.md](docs/software-engineering/00-teacher-review-guide.md) · [100 分评分导航 (00-index.md)](docs/software-engineering/00-index.md) |
 | **任务一 · 工作流、工具链与工程规范（40 分）** | [01-workflow.md](docs/software-engineering/01-workflow.md) · [02-toolchain.md](docs/software-engineering/02-toolchain.md) · [05-coding-standards.md](docs/software-engineering/05-coding-standards.md) · [06-ai-collaboration.md](docs/software-engineering/06-ai-collaboration.md) |
 | **任务二 · 规格、系统设计与 3 组离线原型** | [03-requirements-spec.md](docs/software-engineering/03-requirements-spec.md) · [04-system-design.md](docs/software-engineering/04-system-design.md) · [prototypes/](docs/software-engineering/prototypes/) |
 | **任务二 · 分支、PR 与行级代码审查闭环** | [08-git-and-review.md](docs/software-engineering/08-git-and-review.md) · [traceability.md](docs/software-engineering/traceability.md) · [GitHub PR 列表](https://github.com/Eliminatorttzw/CueLearn-Developer/pulls?q=is%3Apr) |
-| **任务二 · 测试用例、报告与 4 组 CI 实录** | [09-test-cases.md](docs/software-engineering/09-test-cases.md) · [10-test-report.md](docs/software-engineering/10-test-report.md) · [GitHub Actions](https://github.com/Eliminatorttzw/CueLearn-Developer/actions) |
-| **任务二 · AI 协作实录、交付手册与个人反思** | [07-ai-interactions.md](docs/software-engineering/07-ai-interactions.md) · [11-delivery.md](docs/software-engineering/11-delivery.md) · [12-personal-reflection.md](docs/software-engineering/12-personal-reflection.md) |
-| **最终软件成果 · v3.1.0 签名 Android APK** | [GitHub Release v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0)（`74.56 MB`，EAS Build `9a5e33a3`，附 `SHA256SUMS.txt` 与测试字幕夹具） |
+| **任务二 · 测试报告、真机 8 图与 4 组 CI 实录** | [09-test-cases.md](docs/software-engineering/09-test-cases.md) · [10-test-report.md](docs/software-engineering/10-test-report.md) · [GitHub Actions](https://github.com/Eliminatorttzw/CueLearn-Developer/actions) |
+| **任务二 · AI 协作实录与项目实践总结** | [07-ai-interactions.md](docs/software-engineering/07-ai-interactions.md) · [12-personal-reflection.md](docs/software-engineering/12-personal-reflection.md) · [📄 正式 Word 总结报告](docs/software-engineering/CueLearn-Developer-项目实践总结与个人贡献报告.docx) |
+| **最终软件成果 · v3.1.0 签名 Android APK** | [GitHub Release v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0)（`74.56 MB`，EAS Build `9a5e33a3`，附 `SHA256SUMS.txt` 与测试字幕夹具）· [部署手册](docs/software-engineering/11-delivery.md) |
+
+### v3.1.0 核心改进真机实拍一览（完整 8 图见 [10-test-report.md](docs/software-engineering/10-test-report.md#5-v310-android-真机安装实拍验收证据)）
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/software-engineering/evidence/screenshots/02_se01_subtitle_highlight.jpg" width="180" alt="SE-01 字幕高亮修复" /><br />
+      <sub><b>SE-01 字幕高亮修复</b><br /><code>00:01–00:03.5</code> 精准高亮</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/software-engineering/evidence/screenshots/03_se02_mixed_confirm.jpg" width="180" alt="SE-02 部分坏行二次确认" /><br />
+      <sub><b>SE-02 安全换字幕</b><br />有效 2 句 / 跳过 2 句确认</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/software-engineering/evidence/screenshots/06_se03_exact_replay.jpg" width="180" alt="SE-03 原句精确回听" /><br />
+      <sub><b>SE-03 原句精确回听</b><br />精准定位 <code>00:29</code> 原句</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/software-engineering/evidence/screenshots/08_se04_vocab_offline_preserve.jpg" width="180" alt="SE-04 飞行模式保旧数据重试" /><br />
+      <sub><b>SE-04 断网容错重试</b><br />保留 8 词列表 + 重试横幅</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -316,3 +339,11 @@ uvicorn --factory src.main:get_asgi_app --host 127.0.0.1 --port 18000
 - 离线英汉词典基于 [ECDICT](https://github.com/skywind3000/ECDICT) 常用词子集（MIT）
 - 后端数据服务基于 [PocketBase](https://github.com/pocketbase/pocketbase)（MIT）
 - 机器学习建模与可视化工作流基于 [Orange3](https://orangedatamining.com/)（GPLv3）
+
+---
+
+## 现代软件工程个人大作业总结
+
+完整实践总结与个人贡献边界见 [docs/software-engineering/12-personal-reflection.md](docs/software-engineering/12-personal-reflection.md) 及正式 Word 交付版 [CueLearn-Developer-项目实践总结与个人贡献报告.docx](docs/software-engineering/CueLearn-Developer-项目实践总结与个人贡献报告.docx)。
+
+在未来软件开发和软件工程发展的过程中，代码生成和文件写作将不再成为开发瓶颈，而智能体自主闭环开发的黑箱性，会使得人的判断力和工程素养在软件开发全生命周期中变得越来越重要。

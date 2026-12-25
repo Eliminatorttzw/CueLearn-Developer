@@ -13,7 +13,7 @@
 | 本地与 CI 统一自动化验证 | `scripts/se/verify.py` + `.github/workflows/se-ci.yml`（4 组套件全绿） | ✅ 已交付并跑通 | 见下方第 2 节复现命令 |
 | 本地后端一键运行环境 | PocketBase `v0.40.4`（含增量迁移）+ FastAPI Python 3.13 + Orange3 `review_model.pkcls` | ✅ 已通过真实临时库测试 | 见下方第 3 节部署命令 |
 | 可离线预览交互原型 | 换字幕保护、缺片回听提示、局部同步失败 3 组原型 | ✅ 已交付 | 浏览器打开 `docs/software-engineering/prototypes/*.html` |
-| Android v3.1.0 独立 APK | 候选版本 `3.1.0 (versionCode=4)`，包名 `com.cuelearn.mobile`（`74.56 MB`，SHA-256 已核验） | ✅ 已通过 EAS 云构建并发布 Release（待真机截图归档） | [GitHub Release v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0) · [EAS Build 9a5e33a3](https://expo.dev/accounts/eliminatorttzw/projects/cuelearn-mobile/builds/9a5e33a3-d8f9-4c7b-a145-d621ff34fd2c) |
+| Android v3.1.0 独立 APK | 正式签名包 `3.1.0 (versionCode=4)`，包名 `com.cuelearn.mobile`（`74.56 MB`，SHA-256 已核验） | ✅ 已通过 EAS 云构建、发布 Release 并完成真机 8 图实拍验收 | [GitHub Release v3.1.0](https://github.com/Eliminatorttzw/CueLearn-Developer/releases/tag/v3.1.0) · [真机实拍证据](10-test-report.md#5-v310-android-真机安装实拍验收证据) |
 
 ---
 
